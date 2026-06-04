@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人数据仪表盘 - Personal Data Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- ========================================
+         登录/注册页面
+         ======================================== -->
+    <div class="auth-overlay" id="authOverlay">
+        <div class="auth-container">
+            <div class="auth-card">
+                <div class="auth-logo">
+                    <svg width="48" height="48" viewBox="0 0 32 32" fill="none">
+                        <rect width="32" height="32" rx="8" fill="#4F46E5"/>
+                        <path d="M8 20L14 12L20 16L26 8" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="26" cy="8" r="2" fill="#34D399"/>
+                    </svg>
+                    <h1>DataViz</h1>
+                    <p>个人数据仪表盘</p>
+                </div>
+                <form class="auth-form" id="loginForm">
+                    <h2>登录</h2>
+                    <div class="form-group"><label>用户名</label><input type="text" id="loginUsername" placeholder="请输入用户名" autocomplete="username" required></div>
+                    <div class="form-group"><label>密码</label><input type="password" id="loginPassword" placeholder="请输入密码" autocomplete="current-password" required></div>
+                    <div class="auth-error" id="loginError"></div>
+                    <button type="submit" class="btn btn-primary btn-block">登 录</button>
+                    <p class="auth-switch">还没有账号？<a href="#" id="showRegister">立即注册</a></p>
+                </form>
+                <form class="auth-form" id="registerForm" style="display:none;">
+                    <h2>注册</h2>
+                    <div class="form-group"><label>用户名</label><input type="text" id="regUsername" placeholder="3-20位字母或数字" autocomplete="username" required></div>
+                    <div class="form-group"><label>密码</label><input type="password" id="regPassword" placeholder="至少6位密码" autocomplete="new-password" required></div>
+                    <div class="form-group"><label>确认密码</label><input type="password" id="regPassword2" placeholder="再次输入密码" autocomplete="new-password" required></div>
+                    <div class="auth-error" id="registerError"></div>
+                    <button type="submit" class="btn btn-primary btn-block">注 册</button>
+                    <p class="auth-switch">已有账号？<a href="#" id="showLogin">立即登录</a></p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================
+         主界面
+         ======================================== -->
+    <div class="app-container" id="appContainer" style="display:none;">
+        <!-- 移动端菜单按钮 -->
+        <button class="menu-toggle" id="menuToggle">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+
+        <!-- 侧边栏 -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                        <rect width="32" height="32" rx="8" fill="#4F46E5"/>
+                        <path d="M8 20L14 12L20 16L26 8" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="26" cy="8" r="2" fill="#34D399"/>
+                    </svg>
+                    <span>DataViz</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-page="overview">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zm0 6a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zm10 0a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"/></svg>
+                    <span>总览</span>
+                </a>
+                <a href="#" class="nav-item" data-page="finance">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v1a2 2 0 00-2 2v1a1 1 0 001 1h3a1 1 0 010 2H7a1 1 0 100 2h2v1a1 1 0 102 0v-1a2 2 0 002-2v-1a1 1 0 00-1-1H9a1 1 0 010-2h4a1 1 0 100-2h-2V7z" clip-rule="evenodd"/></svg>
+                    <span>记账数据</span>
+                </a>
+                <a href="#" class="nav-item" data-page="study">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3z"/></svg>
+                    <span>学习数据</span>
+                </a>
+                <a href="#" class="nav-item" data-page="health">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"/></svg>
+                    <span>健康数据</span>
+                </a>
+                <div class="nav-divider"></div>
+                <a href="#" class="nav-item" data-page="habits">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                    <span>习惯打卡</span>
+                </a>
+                <a href="#" class="nav-item" data-page="achievements">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M5 4a2 2 0 012-2h6a2 2 0 012 2v14l-5-2.5L5 18V4z"/></svg>
+                    <span>成就</span>
+                </a>
+                <a href="#" class="nav-item" data-page="report">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd"/></svg>
+                    <span>数据报告</span>
+                </a>
+                <a href="#" class="nav-item" data-page="compare">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 3a1 1 0 000 2v8a2 2 0 002 2h2.586l-1.293 1.293a1 1 0 101.414 1.414L10 15.414l2.293 2.293a1 1 0 001.414-1.414L12.414 15H15a2 2 0 002-2V5a1 1 0 100-2H3zm11 4a1 1 0 10-2 0v4a1 1 0 102 0V7zm-3 1a1 1 0 10-2 0v3a1 1 0 102 0V8zM8 9a1 1 0 00-2 0v2a1 1 0 102 0V9z" clip-rule="evenodd"/></svg>
+                    <span>数据对比</span>
+                </a>
+                <div class="nav-divider"></div>
+                <a href="#" class="nav-item" data-page="settings">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/></svg>
+                    <span>设置</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="avatar" id="sidebarAvatar">U</div>
+                    <div class="user-detail">
+                        <span class="user-name" id="sidebarUsername">用户</span>
+                        <span class="user-role">个人版</span>
+                    </div>
+                </div>
+                <div class="sidebar-actions">
+                    <button class="btn-icon-sidebar" id="themeToggle" title="切换主题">🌙</button>
+                    <button class="btn-logout" id="logoutBtn" title="退出登录">
+                        <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 001 1h6a1 1 0 100-2H4V5h5a1 1 0 100-2H3zm12.293 3.293a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 01-1.414-1.414L16.586 11H9a1 1 0 110-2h7.586l-1.293-1.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- ====== 总览页 ====== -->
+            <section id="page-overview" class="page active">
+                <header class="page-header">
+                    <h1>数据总览</h1>
+                    <div class="header-actions">
+                        <span class="date-display" id="currentDate"></span>
+                        <button class="btn btn-icon" id="refreshBtn" title="刷新数据">
+                            <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd"/></svg>
+                        </button>
+                    </div>
+                </header>
+
+                <!-- 概览卡片 -->
+                <div class="stats-grid">
+                    <div class="stat-card card-finance">
+                        <div class="stat-icon"><svg width="24" height="24" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v1a2 2 0 00-2 2v1a1 1 0 001 1h3a1 1 0 010 2H7a1 1 0 100 2h2v1a1 1 0 102 0v-1a2 2 0 002-2v-1a1 1 0 00-1-1H9a1 1 0 010-2h4a1 1 0 100-2h-2V7z" clip-rule="evenodd"/></svg></div>
+                        <div class="stat-info"><span class="stat-label">本月支出</span><span class="stat-value" id="totalExpense">¥0</span><span class="stat-change positive" id="expenseTrend">较上月 ↓0%</span></div>
+                    </div>
+                    <div class="stat-card card-study">
+                        <div class="stat-icon"><svg width="24" height="24" viewBox="0 0 20 20" fill="currentColor"><path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3z"/></svg></div>
+                        <div class="stat-info"><span class="stat-label">本月学习时长</span><span class="stat-value" id="totalStudyHours">0h</span><span class="stat-change positive" id="studyTrend">较上月 ↑0%</span></div>
+                    </div>
+                    <div class="stat-card card-health">
+                        <div class="stat-icon"><svg width="24" height="24" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"/></svg></div>
+                        <div class="stat-info"><span class="stat-label">本月运动次数</span><span class="stat-value" id="totalExercise">0次</span><span class="stat-change positive" id="exerciseTrend">较上月 ↑0%</span></div>
+                    </div>
+                    <div class="stat-card card-overall">
+                        <div class="stat-icon"><svg width="24" height="24" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1.323l3.954 1.582 1.599-.8a1 1 0 01.894 1.79l-1.233.616.874 3.498a1 1 0 01-1.941.485L14.463 8H12v9a1 1 0 11-2 0V8H8.537l-.684 2.494a1 1 0 11-1.941-.485l.874-3.498-1.233-.616a1 1 0 01.894-1.79l1.599.8L11 4.323V3a1 1 0 011-1z" clip-rule="evenodd"/></svg></div>
+                        <div class="stat-info"><span class="stat-label">综合健康指数</span><span class="stat-value" id="overallScore">--</span><span class="stat-change" id="scoreTrend">待计算</span></div>
+                    </div>
+                </div>
+
+                <!-- 预算进度 -->
+                <div class="chart-card" style="margin-bottom:20px;">
+                    <div class="chart-card-header">
+                        <h3>💰 预算管理</h3>
+                        <button class="btn btn-sm btn-secondary" id="editBudgetBtn">⚙️ 设置预算</button>
+                    </div>
+                    <div class="budget-content">
+                        <div class="budget-stats">
+                            <div class="budget-item"><span class="budget-label">已用</span><span class="budget-value danger" id="budgetSpent">¥0</span></div>
+                            <div class="budget-item"><span class="budget-label">剩余</span><span class="budget-value success" id="budgetRemaining">¥0</span></div>
+                            <div class="budget-item"><span class="budget-label">预算</span><span class="budget-value" id="budgetTotal">¥0</span></div>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill success" id="budgetProgressBar" style="width:0%"></div>
+                        </div>
+                        <div class="progress-label"><span id="budgetPercent">0%</span></div>
+                        <div class="budget-alert" id="budgetAlert" style="display:none;">⚠️ 预算已超支！请注意控制支出</div>
+                    </div>
+                </div>
+
+                <!-- 目标进度 -->
+                <div class="charts-grid-2col" style="margin-bottom:20px;">
+                    <div class="chart-card">
+                        <div class="chart-card-header"><h3>📚 学习目标进度</h3></div>
+                        <div class="goal-chart-container">
+                            <div class="chart-container" id="studyGoalRing" style="height:260px;"></div>
+                            <div class="goal-label" id="studyGoalLabel">学习目标: 0/0h</div>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-card-header"><h3>🏃 运动目标进度</h3></div>
+                        <div class="goal-chart-container">
+                            <div class="chart-container" id="exerciseGoalRing" style="height:260px;"></div>
+                            <div class="goal-label" id="exerciseGoalLabel">运动目标: 0/0次</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 图表 -->
+                <div class="charts-grid-2col">
+                    <div class="chart-card"><div class="chart-card-header"><h3>支出趋势（近6个月）</h3></div><div class="chart-container" id="overviewExpenseChart"></div></div>
+                    <div class="chart-card"><div class="chart-card-header"><h3>学习时长趋势（近6个月）</h3></div><div class="chart-container" id="overviewStudyChart"></div></div>
+                </div>
+                <div class="chart-card" style="margin-top:20px;"><div class="chart-card-header"><h3>本月消费分类占比</h3></div><div class="chart-container" id="overviewPieChart"></div></div>
+            </section>
+
+            <!-- ====== 记账页 ====== -->
+            <section id="page-finance" class="page">
+                <header class="page-header">
+                    <h1>记账数据</h1>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" id="addFinanceBtn">+ 添加记录</button>
+                    </div>
+                </header>
+                <div class="stats-grid stats-grid-4">
+                    <div class="stat-card card-finance"><div class="stat-info"><span class="stat-label">本月总支出</span><span class="stat-value" id="finTotalExpense">¥0</span></div></div>
+                    <div class="stat-card"><div class="stat-info"><span class="stat-label">本月总收入</span><span class="stat-value" id="finTotalIncome">¥0</span></div></div>
+                    <div class="stat-card"><div class="stat-info"><span class="stat-label">本月结余</span><span class="stat-value" id="finBalance">¥0</span></div></div>
+                    <div class="stat-card"><div class="stat-info"><span class="stat-label">预算剩余</span><span class="stat-value" id="finBudget">¥0</span></div></div>
+                </div>
+                <div class="charts-grid-2col">
+                    <div class="chart-card"><div class="chart-card-header"><h3>支出趋势</h3></div><div class="chart-container" id="financeTrendChart"></div></div>
+                    <div class="chart-card"><div class="chart-card-header"><h3>分类支出分布</h3></div><div class="chart-container" id="financePieChart"></div></div>
+                </div>
+                <div class="chart-card" style="margin-top:20px;">
+                    <div class="chart-card-header">
+                        <h3>收支明细</h3>
+                        <div class="filter-group">
+                            <input type="text" id="financeSearch" placeholder="🔍 搜索..." class="search-input">
+                            <select id="financeFilterType">
+                                <option value="all">全部</option><option value="expense">支出</option><option value="income">收入</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table" id="financeTable">
+                            <thead><tr><th>日期</th><th>分类</th><th>描述</th><th>金额</th><th>类型</th><th>操作</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ====== 学习页 ====== -->
+            <section id="page-study" class="page">
+                <header class="page-header"><h1>学习数据</h1><div class="header-actions"><button class="btn btn-primary" id="addStudyBtn">+ 添加记录</button></div></header>
+                <div class="stats-grid stats-grid-3">
+                    <div class="stat-card card-study"><div class="stat-info"><span class="stat-label">本月总时长</span><span class="stat-value" id="stuTotalHours">0h</span></div></div>
+                    <div class="stat-card"><div class="stat-info"><span class="stat-label">本月打卡天数</span><span class="stat-value" id="stuCheckDays">0天</span></div></div>
+                    <div class="stat-card"><div class="stat-info"><span class="stat-label">日均学习</span><span class="stat-value" id="stuAvgHours">0h</span></div></div>
+                </div>
+                <div class="charts-grid-2col">
+                    <div class="chart-card"><div class="chart-card-header"><h3>学习时长趋势</h3></div><div class="chart-container" id="studyTrendChart"></div></div>
+                    <div class="chart-card"><div class="chart-card-header"><h3>科目分布</h3></div><div class="chart-container" id="studyPieChart"></div></div>
+                </div>
+                <div class="chart-card" style="margin-top:20px;"><div class="chart-card-header"><h3>每日打卡热力图</h3></div><div class="chart-container" id="studyHeatmapChart"></div></div>
+                <!-- 学习记录表格 -->
+                <div class="chart-card" style="margin-top:20px;">
+                    <div class="chart-card-header">
+                        <h3>学习记录</h3>
+                        <div class="filter-group"><input type="text" id="studySearch" placeholder="🔍 搜索..." class="search-input"></div>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table" id="studyTable">
+                            <thead><tr><th>日期</th><th>科目</th><th>时长(h)</th><th>备注</th><th>操作</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ====== 健康页 ====== -->
+            <section id="page-health" class="page">
+                <header class="page-header"><h1>健康数据</h1><div class="header-actions"><button class="btn btn-primary" id="addHealthBtn">+ 运动记录</button><button class="btn btn-secondary" id="addWeightBtn">+ 体重记录</button><button class="btn btn-secondary" id="addSleepBtn">+ 睡眠记录</button></div></header>
+                <div class="stats-grid stats-grid-3">
+                    <div class="stat-card card-health"><div class="stat-info"><span class="stat-label">本月运动次数</span><span class="stat-value" id="hlthExercise">0次</span></div></div>
+                    <div class="stat-card"><div class="stat-info"><span class="stat-label">本月总运动时长</span><span class="stat-value" id="hlthDuration">0min</span></div></div>
+                    <div class="stat-card"><div class="stat-info"><span class="stat-label">本月消耗卡路里</span><span class="stat-value" id="hlthCalories">0kcal</span></div></div>
+                </div>
+                <div class="charts-grid-2col">
+                    <div class="chart-card"><div class="chart-card-header"><h3>运动频率趋势</h3></div><div class="chart-container" id="healthTrendChart"></div></div>
+                    <div class="chart-card"><div class="chart-card-header"><h3>运动类型分布</h3></div><div class="chart-container" id="healthPieChart"></div></div>
+                </div>
+                <!-- BMI 趋势 -->
+                <div class="chart-card" style="margin-top:20px;"><div class="chart-card-header"><h3>📊 BMI 趋势</h3></div><div class="chart-container" id="bmiTrendChart" style="height:280px;"></div></div>
+                <!-- 睡眠 -->
+                <div class="charts-grid-2col" style="margin-top:20px;">
+                    <div class="chart-card"><div class="chart-card-header"><h3>😴 睡眠时长</h3></div><div class="chart-container" id="sleepDurationChart" style="height:280px;"></div></div>
+                    <div class="chart-card"><div class="chart-card-header"><h3>睡眠质量</h3></div><div class="chart-container" id="sleepQualityChart" style="height:280px;"></div></div>
+                </div>
+                <!-- 运动记录表格 -->
+                <div class="chart-card" style="margin-top:20px;">
+                    <div class="chart-card-header">
+                        <h3>运动记录</h3>
+                        <div class="filter-group"><input type="text" id="healthSearch" placeholder="🔍 搜索..." class="search-input"></div>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table" id="healthTable">
+                            <thead><tr><th>日期</th><th>运动类型</th><th>时长(分钟)</th><th>卡路里</th><th>备注</th><th>操作</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ====== 习惯打卡页 ====== -->
+            <section id="page-habits" class="page">
+                <header class="page-header"><h1>习惯打卡</h1><span class="page-subtitle">坚持就是胜利！每天打卡，培养好习惯</span></header>
+                <div class="habits-grid" id="habitsContainer"></div>
+            </section>
+
+            <!-- ====== 成就页 ====== -->
+            <section id="page-achievements" class="page">
+                <header class="page-header"><h1>成就徽章</h1></header>
+                <div class="achievements-grid" id="achievementsContainer"></div>
+            </section>
+
+            <!-- ====== 报告页 ====== -->
+            <section id="page-report" class="page">
+                <header class="page-header">
+                    <h1>数据报告</h1>
+                    <div class="header-actions">
+                        <button class="btn btn-secondary" id="copyReport">📋 复制报告</button>
+                    </div>
+                </header>
+                <div class="report-card">
+                    <div class="report-header"><span id="reportDate"></span></div>
+                    <div class="report-body" id="reportContent"></div>
+                </div>
+            </section>
+
+            <!-- ====== 对比页 ====== -->
+            <section id="page-compare" class="page">
+                <header class="page-header"><h1>数据对比</h1></header>
+                <div class="compare-controls">
+                    <div class="form-group"><label>月份 A</label><input type="month" id="compareMonth1" class="compare-input"></div>
+                    <span class="compare-vs">VS</span>
+                    <div class="form-group"><label>月份 B</label><input type="month" id="compareMonth2" class="compare-input"></div>
+                </div>
+                <div class="chart-card"><div class="chart-card-header"><h3>对比结果</h3></div><div class="chart-container" id="compareChart" style="height:350px;"></div></div>
+            </section>
+
+            <!-- ====== 设置页 ====== -->
+            <section id="page-settings" class="page">
+                <header class="page-header"><h1>设置</h1></header>
+                <div class="settings-grid">
+                    <div class="settings-card">
+                        <h3>预算与目标</h3>
+                        <div class="setting-item"><span>月度预算 (元)</span><input type="number" id="setBudgetInput" class="setting-input" min="0" step="100"></div>
+                        <div class="setting-item"><span>月度学习目标 (小时)</span><input type="number" id="setStudyGoalInput" class="setting-input" min="0" step="1"></div>
+                        <div class="setting-item"><span>月度运动目标 (次)</span><input type="number" id="setExerciseGoalInput" class="setting-input" min="0" step="1"></div>
+                        <div class="setting-item" style="justify-content:flex-end;"><button class="btn btn-primary" id="saveBudgetSettings">保存设置</button></div>
+                    </div>
+                    <div class="settings-card">
+                        <h3>数据管理</h3>
+                        <div class="setting-item"><span>初始化模拟数据</span><button class="btn btn-secondary" id="initDemoData">生成演示数据</button></div>
+                        <div class="setting-item"><span>清除所有数据</span><button class="btn btn-danger" id="clearAllData">清除数据</button></div>
+                        <div class="setting-item"><span>导出数据 (JSON)</span><button class="btn btn-secondary" id="exportData">导出 JSON</button></div>
+                        <div class="setting-item"><span>导出数据 (Excel)</span><button class="btn btn-secondary" id="exportExcel">导出 CSV</button></div>
+                        <div class="setting-item"><span>导入数据</span><input type="file" id="importFile" accept=".json" style="display:none;"><button class="btn btn-secondary" id="importDataBtn">导入</button></div>
+                    </div>
+                    <div class="settings-card">
+                        <h3>关于</h3>
+                        <p class="about-text">
+                            个人数据仪表盘 v2.0<br>
+                            整合记账、学习、健康数据，提供统一的可视化分析。<br>
+                            新增：习惯打卡、成就系统、数据报告、数据对比、BMI追踪、睡眠记录。<br>
+                            数据存储在浏览器本地 (localStorage)，保障隐私安全。
+                        </p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div><!-- .app-container -->
+
+    <!-- 添加记录弹窗 -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal" id="modal">
+            <div class="modal-header">
+                <h2 id="modalTitle">添加记录</h2>
+                <button class="btn btn-icon modal-close" id="modalClose">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+                </button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="modalCancel">取消</button>
+                <button class="btn btn-primary" id="modalSubmit">确认</button>
+            </div>
+        </div>
+    </div>
+
+            <!-- 快捷记账悬浮 -->
+    <div class="quick-add-fab" id="quickAddBtn" title="快捷记账 (Ctrl+N)">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </div>
+
+    <!-- 快捷记账弹窗 -->
+    <div class="modal-overlay" id="quickAddOverlay">
+        <div class="modal quick-add-modal">
+            <div class="modal-header">
+                <h2>快捷记账</h2>
+                <button class="btn btn-icon modal-close" id="quickAddClose2">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group"><label>金额 (元)</label><input type="number" id="quickAmount" step="0.01" min="0.01" placeholder="花了多少钱？"></div>
+                <div class="form-group"><label>分类</label><select id="quickCategory">
+                    <option value="餐饮">餐饮</option><option value="交通">交通</option><option value="购物">购物</option><option value="娱乐">娱乐</option>
+                    <option value="居住">居住</option><option value="医疗">医疗</option><option value="教育">教育</option><option value="其他">其他</option>
+                </select></div>
+                <div class="form-group"><label>备注</label><input type="text" id="quickDesc" placeholder="买了什么？"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="quickAddCancel">取消</button>
+                <button class="btn btn-primary" id="quickAddSubmit">记一笔</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
