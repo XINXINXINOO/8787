@@ -1225,6 +1225,26 @@ body::before {
     line-height: 2;
 }
 
+/* 云同步样式 */
+.sync-hint {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+    line-height: 1.6;
+}
+
+.sync-hint a {
+    color: var(--primary);
+    text-decoration: underline;
+}
+
+.sync-tip {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-light);
+    margin-top: 16px;
+}
+
 /* ========================================
    登录/注册页 - 炫酷版
    ======================================== */

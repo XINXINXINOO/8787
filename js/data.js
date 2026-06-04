@@ -107,6 +107,10 @@ function loadData() {
 function saveData(data) {
     const key = getUserStorageKey();
     localStorage.setItem(key, JSON.stringify(data));
+    // 自动触发云同步（防抖：1秒内多次调用只触发一次）
+    if (typeof scheduleCloudSync === 'function') {
+        scheduleCloudSync();
+    }
 }
 
 /**

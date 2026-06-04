@@ -5,6 +5,19 @@
    ======================================== */
 
 // ========================================
+// 云同步防抖
+// ========================================
+let cloudSyncTimer = null;
+function scheduleCloudSync() {
+    if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
+    cloudSyncTimer = setTimeout(() => {
+        if (typeof uploadToCloud === 'function') {
+            uploadToCloud();
+        }
+    }, 1500);
+}
+
+// ========================================
 // 页面导航
 // ========================================
 
@@ -713,6 +726,75 @@ function updateSettingsPage() {
     document.getElementById('setBudgetInput').value = settings.budget || 5000;
     document.getElementById('setStudyGoalInput').value = settings.studyGoal || 40;
     document.getElementById('setExerciseGoalInput').value = settings.exerciseGoal || 15;
+
+    // 更新云同步状态
+    if (typeof getSyncConfig === 'function' && typeof getSyncStatus === 'function') {
+        const syncConfig = getSyncConfig();
+        const syncStatus = getSyncStatus();
+        const statusEl = document.getElementById('syncStatus');
+        const tokenInput = document.getElementById('syncTokenInput');
+        const enableBtn = document.getElementById('enableSyncBtn');
+        const disableBtn = document.getElementById('disableSyncBtn');
+        const manualSyncBtn = document.getElementById('manualSyncBtn');
+
+        if (statusEl) {
+            if (syncStatus.status === 'disabled') {
+                statusEl.innerHTML = '<span style="color:#94A3B8;">⚪ 云同步未启用</span>';
+            } else if (syncStatus.status === 'never') {
+                statusEl.innerHTML = '<span style="color:#F59E0B;">🟡 已启用，等待首次同步...</span>';
+            } else {
+                statusEl.innerHTML = '<span style="color:#10B981;">🟢 已同步 (' + syncStatus.text + ')</span>';
+            }
+        }
+
+        if (tokenInput && enableBtn && disableBtn) {
+            if (syncConfig.enabled) {
+                tokenInput.style.display = 'none';
+                enableBtn.style.display = 'none';
+                disableBtn.style.display = 'inline-block';
+                if (manualSyncBtn) manualSyncBtn.style.display = 'inline-block';
+            } else {
+                tokenInput.style.display = 'inline-block';
+                enableBtn.style.display = 'inline-block';
+                disableBtn.style.display = 'none';
+                if (manualSyncBtn) manualSyncBtn.style.display = 'none';
+            }
+        }
+    }
+}
+
+function enableCloudSync() {
+    const token = document.getElementById('syncTokenInput').value.trim();
+    if (!token) {
+        alert('请输入 GitHub Token');
+        return;
+    }
+    enableSync(token).then(result => {
+        alert(result.message);
+        if (result.success) {
+            // 启用后立即上传当前数据
+            uploadToCloud();
+            updateSettingsPage();
+        }
+    });
+}
+
+function disableCloudSync() {
+    if (confirm('确定要禁用云同步吗？')) {
+        disableSync();
+        updateSettingsPage();
+        alert('云同步已禁用');
+    }
+}
+
+function manualCloudSync() {
+    manualSync().then(result => {
+        alert(result.message);
+        if (result.success) {
+            refreshAll();
+        }
+        updateSettingsPage();
+    });
 }
 
 // ========================================
@@ -882,6 +964,14 @@ function initApp() {
         refreshAll();
     });
 
+    // 设置页 - 云同步
+    const enableSyncBtn = document.getElementById('enableSyncBtn');
+    const disableSyncBtn = document.getElementById('disableSyncBtn');
+    const manualSyncBtn = document.getElementById('manualSyncBtn');
+    if (enableSyncBtn) enableSyncBtn.addEventListener('click', enableCloudSync);
+    if (disableSyncBtn) disableSyncBtn.addEventListener('click', disableCloudSync);
+    if (manualSyncBtn) manualSyncBtn.addEventListener('click', manualCloudSync);
+
     // 设置页 - 初始化演示数据
     document.getElementById('initDemoData').addEventListener('click', () => {
         initDemoData();
@@ -992,6 +1082,16 @@ function initApp() {
     setInterval(checkNotifications, 3600000);
     // 初次加载时检查
     setTimeout(checkNotifications, 3000);
+
+    // 登录后从云端同步数据
+    if (typeof syncOnLogin === 'function') {
+        syncOnLogin().then(synced => {
+            if (synced) {
+                console.log('[App] 已从云端同步数据');
+                refreshAll();
+            }
+        });
+    }
 
     // 初始渲染
     navigateTo('overview');
